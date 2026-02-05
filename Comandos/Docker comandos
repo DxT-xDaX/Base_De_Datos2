@@ -1,0 +1,47 @@
+docker --version         # Ver versión de Docker
+docker info              # Información del sistema Docker
+docker images            # Listar imágenes descargadas
+docker ps                # Ver contenedores en ejecución
+docker ps -a             # Ver todos los contenedores (incluidos parados)
+
+docker pull <imagen>     # Descargar una imagen (ej: ubuntu, nginx)
+docker rmi <imagen>      # Borrar una imagen
+
+docker run <imagen>                     # Crear y correr un contenedor
+docker run -d <imagen>                  # Correr en segundo plano (detached)
+docker run -it <imagen> bash            # Entrar con terminal interactiva
+docker start <nombre/id>                # Arrancar un contenedor detenido
+docker stop <nombre/id>                 # Detener un contenedor
+docker restart <nombre/id>              # Reiniciar un contenedor
+docker rm <nombre/id>                   # Borrar un contenedor
+docker logs <nombre/id>                 # Ver logs del contenedor
+docker exec -it <nombre/id> bash        # Entrar dentro de un contenedor
+
+docker system df         # Ver uso de espacio
+docker system prune      # Limpiar contenedores, redes e imágenes no usadas
+
+sudo docker run -d \
+  --name sqlserver \
+  --restart unless-stopped \
+  -e "ACCEPT_EULA=Y" \
+  -e "SA_PASSWORD=TuPassword123!" \
+  -p 1433:1433 \
+  mcr.microsoft.com/mssql/server:2022-latest
+  
+  
+docker run --name mysql-container -e MYSQL_ROOT_PASSWORD=miContraseña123 -p 3306:3306 -d mysql:8.1
+--name mysql-container → nombre del contenedor
+
+-e MYSQL_ROOT_PASSWORD=miContraseña123 → contraseña del root de MySQL
+
+-p 3306:3306 → mapea el puerto del contenedor al host
+
+-d mysql:8.1 → usa la versión 8.1 de MySQL en modo detached
+
+
+
+sudo docker start sqlserver
+sudo docker start mysql-container
+docker exec -it mysql-container mysql
+
+

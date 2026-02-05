@@ -1,0 +1,117 @@
+1. Gestión de bases de datos
+
+CREATE DATABASE nombre_bd; → Crear una base de datos.
+
+DROP DATABASE nombre_bd; → Eliminar una base de datos.
+
+SHOW DATABASES; → Listar todas las bases de datos.
+
+USE nombre_bd; → Seleccionar la base de datos activa.
+
+
+2. Gestión de tablas
+
+CREATE TABLE nombre_tabla (columna1 tipo, columna2 tipo, ...); → Crear una tabla.
+
+DROP TABLE nombre_tabla; → Eliminar una tabla.
+
+ALTER TABLE nombre_tabla ADD columna tipo; → Agregar una columna.
+
+ALTER TABLE nombre_tabla DROP COLUMN columna; → Eliminar una columna.
+
+ALTER TABLE nombre_tabla MODIFY COLUMN columna tipo; → Modificar tipo de columna.
+
+SHOW TABLES; → Listar tablas de la base de datos activa.
+
+DESCRIBE nombre_tabla; o SHOW COLUMNS FROM nombre_tabla; → Ver estructura de la tabla.
+
+
+3. Operaciones CRUD (Datos)
+
+Crear (Insertar):
+
+INSERT INTO nombre_tabla (col1, col2) VALUES (val1, val2); → Insertar un registro.
+
+Leer (Consultar):
+
+SELECT * FROM nombre_tabla; → Seleccionar todos los registros.
+
+SELECT col1, col2 FROM nombre_tabla WHERE condición; → Seleccionar con filtro.
+
+SELECT * FROM nombre_tabla ORDER BY columna ASC|DESC; → Ordenar resultados.
+
+SELECT COUNT(*) FROM nombre_tabla; → Contar registros.
+
+Actualizar (Modificar):
+
+UPDATE nombre_tabla SET columna=valor WHERE condición; → Actualizar registros específicos.
+
+Eliminar (Borrar):
+
+DELETE FROM nombre_tabla WHERE condición; → Borrar registros específicos.
+
+TRUNCATE TABLE nombre_tabla; → Eliminar todos los registros de la tabla.
+
+
+
+4. Índices y claves
+
+CREATE INDEX nombre_indice ON nombre_tabla(columna); → Crear índice.
+
+DROP INDEX nombre_indice ON nombre_tabla; → Eliminar índice.
+
+PRIMARY KEY (columna) → Definir clave primaria al crear tabla.
+
+FOREIGN KEY (columna) REFERENCES tabla(columna) → Definir clave foránea.
+
+
+
+5. Funciones y agregaciones
+
+SELECT COUNT(columna) FROM tabla; → Contar registros.
+
+SELECT SUM(columna) FROM tabla; → Sumar valores.
+
+SELECT AVG(columna) FROM tabla; → Promedio.
+
+SELECT MIN(columna), MAX(columna) FROM tabla; → Valores mínimo y máximo.
+
+SELECT DISTINCT columna FROM tabla; → Valores únicos.
+
+
+
+6. Joins (unir tablas)
+
+INNER JOIN → Solo registros que coinciden en ambas tablas.
+
+LEFT JOIN → Todos los registros de la izquierda y los que coinciden a la derecha.
+
+RIGHT JOIN → Todos los registros de la derecha y los que coinciden a la izquierda.
+
+FULL OUTER JOIN → Todos los registros de ambas tablas (MySQL requiere UNION para simularlo).
+
+
+
+7. Usuarios y permisos
+
+CREATE USER 'usuario'@'host' IDENTIFIED BY 'contraseña'; → Crear usuario.
+
+GRANT ALL PRIVILEGES ON base.* TO 'usuario'@'host'; → Dar permisos.
+
+REVOKE ALL PRIVILEGES ON base.* FROM 'usuario'@'host'; → Revocar permisos.
+
+SHOW GRANTS FOR 'usuario'@'host'; → Ver permisos del usuario.
+
+
+
+8. Misc / administración
+
+SHOW PROCESSLIST; → Ver procesos activos.
+
+SHOW STATUS; → Estado del servidor.
+
+SHOW VARIABLES; → Variables de configuración de MySQL.
+
+EXPLAIN SELECT ...; → Analizar ejecución de consulta.
+
+SET GLOBAL variable = valor; → Cambiar variable de servidor.
