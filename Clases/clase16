@@ -1,0 +1,71 @@
+docker exec -it rqlite1808 /bin/sh
+
+/ # rqlite
+
+
+127.0.0.1:4001> select * from sqlite_master
++------+------+----------+----------+-----+
+| type | name | tbl_name | rootpage | sql |
++------+------+----------+----------+-----+
+
+127.0.0.1:4001> { (id integer not null primary key, nombre text, edad integer);
+0 row affected
+
+127.0.0.1:4001> select * from sqlite_master
++-------+---------+----------+----------+-----------------------------------------------------------------------------------+
+| type  | name    | tbl_name | rootpage | sql                                                                               |
++-------+---------+----------+----------+-----------------------------------------------------------------------------------+
+| table | alumnos | alumnos  | 2        | CREATE TABLE alumnos (id integer not null primary key, nombre text, edad integer) |
++-------+---------+----------+----------+-----------------------------------------------------------------------------------+
+
+127.0.0.1:4001> select * from alumnos;
++----+--------+------+
+| id | nombre | edad |
++----+--------+------+
+
+127.0.0.1:4001> INSERT INTO alumnos VALUES(1,'Axel Yahir Moreno Rodriguez',23);
+
+127.0.0.1:4001> select * from alumnos;
++----+-----------------------------+------+
+| id | nombre                      | edad |
++----+-----------------------------+------+
+| 1  | Axel Yahir Moreno Rodriguez | 23   |
++----+-----------------------------+------+
+
+127.0.0.1:4001> .nodes
+7f34d6c975ca:
+  addr: 7f34d6c975ca:4002
+  api_addr: http://7f34d6c975ca:4001
+  id: 7f34d6c975ca
+  leader: true
+  reachable: true
+  time: 3.2e-7
+  time_s: 581ns
+  version: v9.3.0
+  voter: true
+  
+docker network ls
+
+docker run --name rqlite-1808-nodo1 --network rqlite-net-1808 -p 4001:4001 -p 4002:4002 rqlite/rqlite \
+    rqlited -node-id 1 \
+    -http-addr 0.0.0.0:4001 \
+    -raft-addr 0.0.0.0:4002 \
+    -http-adv-addr rqlite-1808-nodo1:4001 \
+    -raft-adv-addr rqlite-1808-nodo1:4002 \
+    ~/node.1
+  
+docker run --name rqlite-1808-nodo2 \
+    --network rqlite-net-1808 \
+    -p 4003:4003 -p 4004:4004 \
+    rqlite/rqlite \
+    rqlited -node-id 2 \
+    -http-addr 0.0.0.0:4003 \
+    -raft-addr 0.0.0.0:4004 \
+    -http-adv-addr rqlite-1808-nodo2:4003 \
+    -raft-adv-addr rqlite-1808-nodo2:4004 \
+    -join rqlite-1808-nodo1:4002 \
+    ~/node.2
+  
+docker exec -it rqlite-1808-nodo1 /bin/sh
+  
+https://pastebin.com/SuNdcUyP

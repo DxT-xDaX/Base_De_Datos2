@@ -1,0 +1,194 @@
+-- ObtenerNivelAlumno -V1 If Else
+DELIMITER $$
+CREATE PROCEDURE obtenerNivelAlumno (
+in pclave_alu varchar(20), 
+out p_nivel_alumno varchar(10), out tpago decimal(15,2)
+)
+BEGIN
+	SELECT IFNULL(SUM(pago),0) into tpago FROM colegio.pagos
+	WHERE clave_alu = pclave_alu;
+if tpago> 30000 then
+SET  p_nivel_alumno = 'PLATINO';
+elseif (tpago <= 30000 AND tpago >= 20000) then
+SET p_nivel_alumno = 'ORO';
+elseif (tpago <= 0 AND tpago >= 20000) then
+SET p_nivel_alumno = 'PLATA';
+else 
+SET p_nivel_alumno = 'SIN NIVEL';
+end if;
+END $$
+DELIMITER ;
+
+set @cve_alu = '11030183';
+set @cve_alu = '11070167';
+set @cve_alu = '11040207';
+
+
+call obtenerNivelAlumno(@cve_alu, @nivel_alu, @pagos);
+select nombre, ap_paterno, ap_materno, @nivel_alu, @pagos
+from colegio.alumnos
+where clave_alu = @cve_alu;
+
+--Listar personas -V1 CASE-WHEN 
+DELIMITER $$
+CREATE PROCEDURE listarPersonas (
+in ptabla varchar(20)
+)
+BEGIN
+	CASE ptabla
+	WHEN 'alumnos' THEN
+	SELECT clave_alu clave, CONCAT_WS(' ', ap_paterno, ap_materno, nombre) persona, sexo, curp, 'alumno' as tipo
+	FROM colegio.alumnos
+ORDER BY 2;
+	WHEN 'profesores' THEN
+	SELECT clave_prof clave, CONCAT_WS(' ', apellido_p, apellido_m, nombres) persona, sexo, curp, 'profesor' as tipo
+	FROM colegio.profesores
+ORDER BY 2;
+	WHEN 'todos' THEN
+SELECT clave_alu clave, CONCAT_WS(' ', ap_paterno, ap_materno, nombre) persona, sexo, curp, 'alumno' as tipo
+	FROM colegio.alumnos
+UNION ALL 
+SELECT clave_prof clave, CONCAT_WS(' ', apellido_p, apellido_m, nombres) persona, sexo, curp, 'profesor' as tipo
+	FROM colegio.profesores
+	ORDER BY 2;
+ELSE
+SELECT CONCAT('Sin datos para ', ptabla) msg;
+END CASE;
+END $$
+DELIMITER ;
+
+--Procedimiento que crea vistas -V1
+DELIMITER $$
+CREATE PROCEDURE crearVista ()
+BEGIN
+	CREATE OR REPLACE VIEW inscritos AS
+	SELECT concat_ws(' ', nombre, ap_paterno, ap_materno) as alumno
+	from colegio.alumnos
+    WHERE status_alu = 'AC';
+END $$
+DELIMITER ;
+
+--Ejercicio intento 1
+DELIMITER $$
+CREATE PROCEDURE datos filtrados (
+IN psexo varchar(1), IN pciudad varchar(20), IN ptabla varchar(20)
+)
+BEGIN
+	CASE ptabla
+	WHEN 'alumnos' THEN
+	SELECT clave_alu clave, CONCAT_WS(' ', ap_paterno, ap_materno, nombre) persona, sexo, curp, 'alumno' as tipo
+	FROM colegio.personas
+	WHERE status_alu = 'AC' AND sexo=psexo AND ciudad=pciudad
+ORDER BY 2;
+	WHEN 'profesores' THEN
+	SELECT clave_prof clave, CONCAT_WS(' ', apellido_p, apellido_m, nombres) persona, sexo, curp, 'profesor' as tipo
+	FROM colegio.personas
+	WHERE status_alu = 'AC' AND sexo=psexo AND ciudad=pciudad
+ORDER BY 2;
+	WHEN 'todos' THEN
+SELECT clave_alu clave, CONCAT_WS(' ', ap_paterno, ap_materno, nombre) persona, sexo, curp, 'alumno' as tipo
+	FROM colegio.personas
+UNION ALL 
+SELECT clave_prof clave, CONCAT_WS(' ', apellido_p, apellido_m, nombres) persona, sexo, curp, 'profesor' as tipo
+	FROM colegio.personas
+    WHERE status_alu = 'AC' AND sexo=psexo AND ciudad=pciudad
+    ORDER BY 2;
+END $$
+DELIMITER ;
+
+DELIMITER $$
+CREATE PROCEDURE crearVista2 ()
+BEGIN
+	CREATE OR REPLACE VIEW personas AS
+	SELECT concat_ws(' ', nombre, ap_paterno, ap_materno, sexo, ciudad) as alumno
+	from colegio.alumnos
+	UNION ALL
+	SELECT CONCAT_WS(' ', nombre apellido_p, apellido_m, sexo, ciudad) as profesor
+	FROM colegio.profesores
+	ORDER BY 2;
+END $$
+DELIMITER ;
+
+--Ejercicio 
+
+CALL CrearVistaPersonas();
+select * from personas;
+
+CALL ListarPersonasFiltradas('TODOS', NULL, NULL);
+CALL ListarPersonasFiltradas('PROFESOR', NULL, 'QUERETARO');
+CALL ListarPersonasFiltradas('ALUMNO', NULL, 'QUERETARO');
+CALL ListarPersonasFiltradas('ALUMNO', 'F', 'QUERETARO');
+
+
+
+SHOW FULL TABLES WHERE Table_type = 'VIEW';
+
+DELIMITER $$
+CREATE PROCEDURE CrearVistaPersonas()
+BEGIN
+    CREATE OR REPLACE VIEW personas AS
+    SELECT
+        clave_alu AS clave,
+        nombre,
+        ap_paterno,
+        ap_materno,
+        sexo,
+        ciudad,
+        'ALUMNO' AS tipo_persona
+    FROM
+        alumnos
+    UNION ALL
+    SELECT
+        clave_prof AS clave,
+        nombres AS nombre,
+        apellido_p AS ap_paterno,
+        apellido_m AS ap_materno,
+        sexo,
+        ciudad,
+        'PROFESOR' AS tipo_persona
+    FROM
+        profesores;
+
+    SELECT 'Vista "personas" creada o reemplazada exitosamente.' AS Mensaje;
+END $$
+DELIMITER ;
+
+DELIMITER $$
+CREATE PROCEDURE ListarPersonasFiltradas(
+    IN p_TipoListado VARCHAR(10), 
+    IN p_Sexo CHAR(1),           
+    IN p_Ciudad VARCHAR(100)      
+)
+BEGIN
+    SELECT
+        clave,
+        nombre,
+        ap_paterno,
+        ap_materno,
+        sexo,
+        ciudad,
+        tipo_persona
+    FROM
+        personas
+    WHERE
+        (p_TipoListado IS NULL OR p_TipoListado = 'TODOS' OR tipo_persona = p_TipoListado)
+        AND (p_Sexo IS NULL OR sexo = p_Sexo)
+        AND (p_Ciudad IS NULL OR ciudad = p_Ciudad)
+    ORDER BY
+        tipo_persona, ap_paterno, ap_materno, nombre;
+END $$
+DELIMITER ;
+
+
+
+
+
+
+
+--
+
+
+
+
+
+

@@ -1,0 +1,105 @@
+🪵 Logs (Registros)
+
+Para ver el estado y la ubicación de los logs, y para activarlos en tiempo de ejecución.
+
+🔍 Ver Logs y Ubicación
+
+Objetivo	Comando MySQL
+Ver estado y rutas de todos los logs	SHOW VARIABLES LIKE '%log%';
+Error Log (Desde Docker)	docker logs -f <nombre_del_contenedor>
+
+✅ Activar Logs (Desde el cliente MySQL)
+
+Conéctate al contenedor y luego ejecuta estos comandos SQL.
+SQL
+
+-- Activar General Query Log
+SET GLOBAL general_log = 'ON';
+-- Opcional: Establecer la ruta del log (debe ser una ruta donde MySQL tenga permisos de escritura dentro del contenedor)
+SET GLOBAL general_log_file = '/var/lib/mysql/general.log';
+
+-- Activar Slow Query Log
+SET GLOBAL slow_query_log = 'ON';
+SET GLOBAL long_query_time = 2; -- Definir el umbral de tiempo en segundos
+SET GLOBAL slow_query_log_file = '/var/lib/mysql/slow.log';
+
+💾 Respaldos (mysqldump)
+
+Todos estos comandos se ejecutan desde la terminal de tu host usando docker exec, aprovechando tu .cnf montado para la autenticación. Asume que el contenedor se llama my-mysql-container.
+Objetivo	Comando de Shell (Sin -u/-p)
+Una Base de Datos Completa	docker exec my-mysql-container mysqldump <nombre_db> > backup_<nombre_db>.sql
+Varias Bases de Datos	docker exec my-mysql-container mysqldump --databases <db1> <db2> > backup_multidb.sql
+Todas las Bases de Datos	docker exec my-mysql-container mysqldump --all-databases > backup_all.sql
+Tablas Específicas	docker exec my-mysql-container mysqldump <nombre_db> <table>1 <table>2 > backup_tablas.sql
+Con Fecha Actual (En Host)	docker exec my-mysql-container mysqldump <nombre_db> > backup_<nombre_db>_$(date +%Y%m%d).sql
+
+🔄 Restaurar Respaldo
+
+Para restaurar una BD desde el archivo local (backup.sql) a la base de datos dentro del contenedor.
+Bash
+
+docker exec -i my-mysql-container mysql <nombre_db> < backup.sql
+
+🔄 Transacciones (COMMIT, ROLLBACK, Errores)
+
+Estos comandos se ejecutan dentro del cliente MySQL (usando un motor como InnoDB).
+Comando	Descripción
+START TRANSACTION;	Inicia la transacción.
+COMMIT;	Confirma los cambios de la transacción, haciéndolos permanentes.
+ROLLBACK;	Deshace todos los cambios pendientes desde el START TRANSACTION.
+SET autocommit=0;	Deshabilita el auto-commit para la sesión actual.
+
+⭐ Flujo de Transacción
+
+SQL
+
+START TRANSACTION;
+
+-- Operación 1 (ej. una inserción)
+INSERT INTO pedidos (cliente_id, producto) VALUES (1, 'Widget A');
+
+-- Operación 2 (ej. una actualización de stock)
+UPDATE inventario SET stock = stock - 1 WHERE producto = 'Widget A';
+
+-- Si se detecta un error lógico o una condición de negocio fallida (ej. stock negativo):
+-- ROLLBACK;
+
+-- Si ambas operaciones son exitosas y válidas:
+COMMIT;
+
+🚨 Errores y Rollback
+
+    Rollback por Errores: Si una sentencia falla (ej. violación de clave única o deadlock), MySQL revierte la sentencia fallida y puede que toda la transacción, dependiendo del motor y el modo de error. Siempre se recomienda un ROLLBACK explícito si el flujo de la aplicación encuentra un error.
+
+    Sentencias DDL: Comandos como CREATE TABLE, DROP TABLE, o ALTER TABLE causan un COMMIT implícito, lo que significa que confirman cualquier transacción activa antes de ejecutarse y, por lo tanto, no se pueden deshacer con un ROLLBACK.
+
+🔐 Permisos (GRANT/REVOKE)
+
+Los privilegios se otorgan con GRANT y se quitan con REVOKE. Debes ejecutar un FLUSH PRIVILEGES; después de cualquier modificación de permisos.
+
+⭐ Conceder Permisos
+
+Objetivo	Comando MySQL
+Conceder TODOS los privilegios (Global)	GRANT ALL PRIVILEGES ON *.* TO 'nuevo_user'@'localhost' IDENTIFIED BY 'mi_password';
+Permisos Específicos a una DB	GRANT SELECT, INSERT, UPDATE, DELETE ON mi_bd.* TO 'app_user'@'%';
+Permisos a Tablas Específicas	GRANT SELECT, INSERT ON mi_bd.solo_lectura_escritura TO 'analista'@'localhost';
+Permisos para Vistas (SELECT)	GRANT SELECT ON mi_bd.nombre_vista TO 'viewer'@'%';
+Opción de delegar permisos	GRANT SELECT ON mi_bd.* TO 'admin'@'localhost' WITH GRANT OPTION;
+
+🚫 Revocar Permisos
+
+Utiliza REVOKE con la misma estructura de privilegios y objeto.
+SQL
+
+-- Revocar permisos específicos de una base de datos
+REVOKE INSERT, DELETE ON mi_bd.* FROM 'app_user'@'%';
+
+🔄 Aplicar Cambios y Ver Permisos
+
+SQL
+
+-- Aplicar cualquier cambio de GRANT/REVOKE de inmediato
+FLUSH PRIVILEGES;
+
+-- Mostrar los permisos actuales de un usuario
+SHOW GRANTS FOR 'nombre_usuario'@'host';

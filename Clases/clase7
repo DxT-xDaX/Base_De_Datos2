@@ -1,0 +1,63 @@
+CREATE USER 'ustest'@'localhost' IDENTIFIED BY '123456';
+CREATE USER 'ustest'@'%' IDENTIFIED BY 'remoto0';
+
+CREATE USER 'ustest'@'localhost' IDENTIFIED BY '123456';
+CREATE USER 'ustest'@'%' IDENTIFIED BY 'remoto0';
+
+GRANT ALL ON *.* TO 'ustest'@'localhost';
+show grants for 'ustest'@'localhost';
+
+select * from mysql.user;
+select user, host from mysql.user;
+show grants for root@localhost;
+show privileges;
+select version();
+
+show processlist;
+REVOKE ALL PRIVILEGES ON *.* FROM 'ustest'@'localhost'; 
+flush privileges;
+show grants for 'ustest'@'localhost';
+kill 24;
+
+drop user ustest'%';
+drop user 'ustest'@'localhost';
+flush privileges;
+
+CREATE USER 'ustest'@'localhost' IDENTIFIED BY '123456';
+PASSWORD EXPIRE INTERVAL 1 DAY
+WITH 
+MAX_USER_CONNECTIONS 2
+MAX_queries_per_hour 5;
+
+ALTER USER 'ustest'@'localhost' PASSWORD EXPIRE INTERVAL 1 DAY;
+
+GRANT ALL ON *.* TO 'ustest'@'localhost';
+
+--EJEMPLO:
+-Crear usuario
+CREATE USER 'ustest3'@'%' IDENTIFIED BY '123456';
+
+-Expiracion de contraseña
+ALTER USER 'ustest3'@'%' 
+FAILED_LOGIN_ATTEMPTS 3 PASSWORD_LOCK_TIME 2;
+
+-Limite de recursos
+ALTER USER 'ustest3'@'%'
+    WITH
+    MAX_USER_CONNECTIONS 2
+    MAX_QUERIES_PER_HOUR 10
+    MAX_CONNECTIONS_PER_HOUR 5
+    MAX_UPDATES_PER_HOUR 3;
+    
+-Dar permisos    
+GRANT SELECT, INSERT, UPDATE ON testdb.* TO 'ustest3'@'%';
+FLUSH PRIVILEGES;
+
+ALTER USER 'ustest3'@'%'
+    WITH
+    MAX_CONNECTIONS_PER_HOUR 0;
+ 
+
+
+
+

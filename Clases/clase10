@@ -1,0 +1,68 @@
+REVOKE 'readapp','writeapp','developerapp' FROM 'ustest3'@'%';
+
+SET @usuario = 'ustest3@%'; --Diagonal inversa + ' para implementar las comillas en el priv
+
+select CONCAT('GRANT SELECT ON ', database(), '.', TABLE_NAME, ' FROM ',  @usuario, ';') 
+    -> priv
+    -> from information_schema.TABLES
+    -> WHERE TABLE_SCHEMA = database()
+    -> AND TABLE_NAME NOT LIKE '%emplead%';
+
+-- DAR VARIOS PERMISOS
+
+use credito_mr;
+
+set @usuario = '\'ustest3\'@\'%';
+select @usuario;
+
+-- PERMISOS EN CADA TABLA
+select CONCAT('GRANT SELECT ON ', database(), '.', TABLE_NAME, ' FROM ',  @usuario, ';') 
+    priv
+    from information_schema.TABLES
+    WHERE TABLE_SCHEMA = database()
+    AND TABLE_NAME NOT LIKE '%emplead%';
+
+
+-- PERMISOS EN CADA COLUMNA
+select 
+CONCAT('GRANT SELECT (', COLUMN_NAME,') ON ', database(), '.', TABLE_NAME, ' TO ',  @usuario, ';') 
+    priv
+    from information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = database()
+    AND TABLE_NAME = 'empleado';
+
+
+-- PERMISOS EN COLUMNAS CON EXCEPCIONES
+select 
+CONCAT('GRANT SELECT (',
+GROUP_CONCAT(COLUMN_NAME ORDER BY TABLE_NAME, ORDINAL_POSITION SEPARATOR ',') 
+,') ON ', database(), '.', TABLE_NAME, ' TO ',  @usuario, ';') priv
+    from information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = database()
+    AND TABLE_NAME = 'empleado'
+    AND COLUMN_NAME != 'sueldo';
+
+-- REVOCAR PERMISOS DE COLUMNAS CON EXCEPCIONES
+select 
+CONCAT('REVOKE SELECT (',
+GROUP_CONCAT(COLUMN_NAME ORDER BY TABLE_NAME, ORDINAL_POSITION SEPARATOR ',') 
+,') ON ', database(), '.', TABLE_NAME, ' FROM ',  @usuario, ';') priv
+    from information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = database()
+    AND TABLE_NAME = 'empleado'
+    AND COLUMN_NAME != 'sueldo';
+
+select * from empleado;
+SHOW GRANTS FOR 'ustest3'@'%';
+
+GRANT SELECT (empno,epaterno,ematerno,enombre,puestono,sexo,fingreso,deptono) ON credito_mr.empleado TO 'ustest3'@'%';
+
+REVOKE SELECT (empno,epaterno,ematerno,enombre,puestono,sexo,fingreso,deptono) ON credito_mr.empleado FROM 'ustest3'@'%';
+
+-- SELECT FITRADO Y ORDENADO EN UN RENGLON, POR CADA COLUMNA
+select
+GROUP_CONCAT(CONCAT_WS(' ', enombre, epaterno, ematerno) ORDER BY
+epaterno SEPARATOR ', ') as empleados
+from empleado
+group by deptono
+order by deptono;

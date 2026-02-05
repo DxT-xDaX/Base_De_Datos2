@@ -1,0 +1,92 @@
+Respaldo y recuperacion de BD
+Copia de seguridad correcta
+-Se almacena en u sistema o medio de almacenamiento separado de los datos primarios
+
+Perdida de datos
+-Fallas de hardware o software
+-Corrupcion de datos
+-Un evento causado por humanos (virus o malware) o la eliminacion accidental de datos 
+-Desastres naturales
+
+Replica y copias(respaldo)
+Replica: Manejan el mismo estado en diferentes ubicaciones o servidores
+Copias: Manejan estados y los guardan, siempre que se necesite se puede regresar a un estado pasado
+
+Analisis de riesgo
+Cualquier situcacion que afecte el funcionamiento 
+
+Copias de seguridad 
+-debe de realizarse de manera constante y regular
+-Cuanto mas tiempo pasa entre la copia de seguridad, mayor sera el potencial de perdida de datos 
+.La retencion de multiples copias de datos proporciona la seguridad y la flexibilidad para restaurar a un punto en el tiempo
+
+Ciclo de vida de los datos
+-Capturar
+-Acondicionamiento
+-Procedimiento
+-Estudio
+-Destruccion 
+
+Log: permiten sacar el estado transaccional de la BD
+
+Se puede guardar el esquema, la estructura y el estado.
+
+Logs de BD
++Los registros realizan un seguimiento de los cambios realizados en los objetos de la BD y sus datos 
++Se utilizan para la recuperacion
+-Si hay un bloqueo, los registros se utilizan para reproducir/rehacer las transacciones confirmadas y deshacer las no confirmadas
++Se puede almacenar en archivos o dispositivos raw
++El registro siempre esta activado para las tablas normales
+
+LOG General: Solo se guarda cuando se usa un commit, pero es mas barato
+LOG Slow: Consultas que van llegando al sistema
+LOG Transaccional: Con cada operacion se crea un LOG, es mas caro
+
+Tipos de Log 
+Secuencial 
+Circular: No son de produccion , los registros que se archivan se pueden sobreescribir
+
+Norma PAC
+Provedor Autentificado de C
+
+Registros en Log  
+Activos:Reutilizando 
+Archivado:Va creciendo 
+
+Tipos de Backup
+Backup:Respaldar un  archivo de la BD
+FullBackup:Todos los datos se respaldan, es acumulativo 
+BackUp Diferencial: Respalda lo del dia anterior, se necesita una marca de tiempo
+Log BackUp:Respalda el estado transaccional de la BD
+
+Modos de copia de seguridad:
+-Offline Backup
++No permite que otras aplicaciones o procesos puedan acceder a la base de datos 
++Unica opcion cuando se utiliza el log circular 
+
+-Online Backup
++Permite que otras aplicaciones o procesos accedan a la BD mientras se realiza el respaldo
+
+BackUp delta: Hace una copia solo de las diferencias en la BD
+BackUp Incremental: Ideal para grandes BD
+
+RECUPERACION
+Recuperar: Devolver una base de datos a un estado estable y consistente 
+Recuperacion: Una fase que lleva la BD a un estado transaccionalmente consistente
+Restaurar:Proceso de carias fases que copia todos los datos y logs de una BD y avanza todas las transacciones registradas
+
+Tipos de Recuperacion 
+Recuperacion de fallas: Protege la BD ára que no te quede incosistente 
+Recuperacion de version: restaura 
+Recuperacion progresiva 
+
+Estrategias de respaldo y recuperacion 
+Consideraciones basicas
+-De que hay datos hay que hacer una copia de seguirada?
+-Con que frecuencia?
+-En que soportes?
+
+
+
+
+

@@ -1,0 +1,92 @@
+En Mysql Existen 4 tipos de archivos de log que registran diferentes informaciones.
+
+El registro de error: Registra los problemas encontrados al iniciar, ejecutar o parar el servicio mysqld.
+El registro de consultas: Registra las conexiones de clientes establecidas y las sentencias ejecutadas.
+El registro binario: Registra todas las sentencias que cambian datos. Es utilizado en la replicación.
+El registro slow: Registra todas las sentencias qcolegioue han tardado más segundos que los especificados en la variable del sistema long_query_time.
+
+show variables like '%error%';
+
+select version();
+
+show variables like '%dir%';  /var/lib/mysql/
+
+show variables like '%error%'; stderr  /var/lib/mysql/
+
+2025-09-02T19:21:00.169197Z 0 [System] [MY-010931] [Server] /usr/local/mysql/bin/mysqld: ready for connections. Version: '8.0.21'  socket: '/tmp/mysql.sock'  port: 3306  MySQL Community Server - GPL.
+
+  
+  -- Registro de consultas
+  show variables like '%log_file%';
+  
+  show variables like '%general_log%';
+  
+  set global general_log = 1;
+  
+  show variables like '%slow_query%';
+  
+  set global slow_query_log=1;
+  
+  show variables like '%slow%';
+  
+   sudo cat /usr/local/mysql/data/mysqld.local.err
+   
+   show processlist;
+
+kill 90;
+
+select * from colegio1808.alumno join colegio.pagos join colegio.alumno_salon;
+
+
+mysql> SHOW variables LIKE 'general_log_file';
++------------------+---------------------------------+
+| Variable_name    | Value                           |
++------------------+---------------------------------+
+| general_log_file | /var/lib/mysql/a9abd3c0f47f.log |
++------------------+---------------------------------+
+
+mysql> SHOW variables LIKE 'slow_query_log_file';
++---------------------+--------------------------------------+
+| Variable_name       | Value                                |
++---------------------+--------------------------------------+
+| slow_query_log_file | /var/lib/mysql/a9abd3c0f47f-slow.log |
++---------------------+--------------------------------------+
+
+docker exec -it mysql-container /bin/bash --Entrar en los losg slow y general
+# Para ver el log lento en tiempo real (lo que hiciste)
+tail -f /var/lib/mysql/a9abd3c0f47f-slow.log
+
+# Para ver el contenido completo del log general
+cat /var/lib/mysql/a9abd3c0f47f.log
+
+--Tiempo de slow queary
+mysql> SHOW VARIABLES LIKE 'long_query_time';
++-----------------+-----------+
+| Variable_name   | Value     |
++-----------------+-----------+
+| long_query_time | 10.000000 |
++-----------------+-----------+
+
+
+--Ver logs de errores
+
+docker logs mysql-container
+
+docker logs -f mysql-container
+
+--Log Binario
+mysql> SHOW MASTER STATUS;
++---------------+----------+--------------+------------------+-------------------+
+| File          | Position | Binlog_Do_DB | Binlog_Ignore_DB | Executed_Gtid_Set |
++---------------+----------+--------------+------------------+-------------------+
+| binlog.000022 |      157 |              |                  |                   |
++---------------+----------+--------------+------------------+-------------------+
+
+docker cp mysql-container:/var/lib/mysql/binlog.000022 .
+
+
+
+
+
+
+

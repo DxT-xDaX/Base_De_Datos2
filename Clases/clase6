@@ -1,0 +1,74 @@
+show variables like '%autocommit%';
+show variables like '%lock_wait%';
+
+use credito_iniciales;
+select database();
+show tables;
+select * from depto;
+update depto set loc = 'Mazatlan' where deptono = 8;
+select * from depto;
+rollback;
+
+set autocommit = 0;
+
+select * from depto;
+update depto set loc = 'Mazatlan' where deptono = 8;
+select * from depto;
+rollback;
+
+start transaction;
+select * from depto;
+update depto set loc = 'Quintana Roo' where deptono = 8;
+commit;
+
+start transaction;
+select * from depto;
+commit;
+
+start transaction;
+select * from depto where deptono = 8;
+
+select * from depto where deptono = 8 FOR UPDATE;
+rollback;
+
+start transaction;
+lock table depto write;
+update depto set loc = 'Yucatan' where deptono = 8;
+commit;
+unlock tables;
+
+show tables;
+select * from puesto;
+
+start transaction;
+lock table depto write;
+update depto set loc = 'Yucatan' where deptono = 8;
+commit;
+unlock tables;
+
+show variables like '%isolation%';
+
+select @@transaction_isolation;
+SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+select @@transaction_isolation;
+
+start transaction;
+select * from cuentas;
+update cuentas set saldo = saldo + 100;
+select * from cuentas;
+rollback;
+
+select * from cuentas;
+
+DROP DATABASE IF EXISTS bdconcurrencia;
+CREATE DATABASE bdconcurrencia CHARACTER SET utf8mb4;
+USE bdconcurrencia;
+CREATE TABLE cuentas ( id INTEGER UNSIGNED PRIMARY KEY, saldo DECIMAL(11,2) CHECK (saldo >= 0) );
+INSERT INTO cuentas VALUES (1, 1000);
+INSERT INTO cuentas VALUES (2, 2000);
+INSERT INTO cuentas VALUES (3, 0);
+
+select database();
+
+select * from cuentas;

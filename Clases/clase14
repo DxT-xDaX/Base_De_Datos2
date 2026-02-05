@@ -1,0 +1,75 @@
+
+use colegio;
+show procedure status where Db = database();
+
+CREATE OR REPLACE VIEW personas AS
+SELECT clave_alu clave, CONCAT_WS(' ', ap_paterno, ap_materno, nombre) persona, sexo, curp, email, 'alumno' as tipo
+	FROM colegio.alumnos
+UNION ALL 
+SELECT clave_prof clave, CONCAT_WS(' ', apellido_p, apellido_m, nombres) persona, sexo, curp, email, 'profesor' as tipo
+	FROM colegio.profesores
+
+SELECT  * from personas order by 2;
+
+SET @emaillista = NULL;
+CALL listaEmail('alumno', @emailLista);
+SELECT @emailLista;
+
+DELIMITER $$
+CREATE PROCEDURE listaEmail(IN p_tipo VARCHAR(20), OUT email_lista JSON)
+BEGIN 
+	DECLARE v_email VARCHAR(250);
+    DECLARE v_persona VARCHAR(250);
+    DECLARE v_tipoInterno VARCHAR(50);
+    DECLARE terminado INT DEFAULT 0;
+    DECLARE totalRegistros INT DEFAULT 0;
+    DECLARE v_msg VARCHAR(100) DEFAULT '';
+    
+    DECLARE email_cursor CURSOR FOR
+    SELECT email, persona, tipo
+    FROM colegio.personas
+    WHERE (email LIKE '%@%' AND (tipo = p_tipo OR lower(p_tipo) = 'persona'))
+    ORDER BY persona;
+    
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET terminado = 1;
+    
+    IF lower(p_tipo) IN('alumno','profesor','persona') THEN
+    SET email_lista = JSON_OBJECT('totalRegistros', totalRegistros,
+    'emails', JSON_ARRAY()
+    );
+    
+    SELECT COUNT(*) INTO totalRegistros
+    FROM colegio.personas
+    WHERE (email LIKE '%@%' AND (tipo = p_tipo OR lower(p_tipo) = 'persona'));
+    
+    OPEN email_cursor;
+    FETCH email_cursor INTO v_email, v_persona, v_tipoInterno;
+    
+    WHILE terminado = 0 DO
+    IF(v_email <> '' AND v_email IS NOT NULL) THEN
+    SET email_lista = JSON_SET(
+    email_lista,
+    '$.totalRegistros', totalRegistros,
+    '$.emails', JSON_ARRAY_APPEND(
+    JSON_EXTRACT(email_lista, '$.emails'),
+    '$',
+    JSON_OBJECT(
+    'persona', v_persona, 'email', v_email, 'tipo', v_tipoInterno
+    )
+    )
+    );
+    END IF;
+    FETCH email_cursor INTO v_email, v_persona, v_tipoInterno;
+    END WHILE;
+    
+    CLOSE email_cursor;
+    select email_lista;
+    
+    ELSE
+    SET v_msg = CONCAT('No existe el tipo ', p_tipo);
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
+    
+    END IF;
+    
+END $$
+DELIMITER ;

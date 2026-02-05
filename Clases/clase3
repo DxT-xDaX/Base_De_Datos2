@@ -1,0 +1,83 @@
+mysql dump --default file="ub.cnf" --no-create-info colegio1808 pagos home/_$(date+%Y%m%d%H%M%S).sql
+
+select count(*) from pagos; 
+select year(fecha_op) anio, count(*) from pagos group by year(fecha_op) order by 1;
+
+INSERT INTO escritor VALUES (NULL, 'CARLOS', 'MONSIVAIL', 'CDMX', 'MONSI');
+INSERT INTO escritor VALUES (NULL, 'GABRIEL', 'GARCIA', NULL, NULL);
+ 
+-- Insertar pagos
+INSERT INTO colegio1808.pagos 
+(clave_alu, sucursal, ref_numerica, ref_alfanumerica, pago, fecha_pago, origen, fecha_op, id_curso) 
+VALUES
+('00023450279', 'SUC01', '7',  'REFV0007', 925,  NOW(), 'W', NOW(), 'C001'),
+('00023450287', 'SUC02', '8',  'REFV0008', 121,  NOW(), 'W', NOW(), 'C002'),
+('00023450163', 'SUC03', '9',  'REFV0009', 210,  NOW(), 'W', NOW(), 'C003'),
+('00023450260', 'SUC01', '2',  'REFV0002',  75,  NOW(), 'W', NOW(), 'C004'),
+('00023450279', 'SUC02', '3',  'REFV0003', 780,  NOW(), 'W', NOW(), 'C001'); 
+ 
+INSERT INTO libro VALUES
+(NULL, 1, 'CONFRONTACIONES',NULL),
+(NULL, 2, '100 AÑOS DE SOLEDAD', NULL),
+(NULL, 2, 'EL AMOR EN TIEMPOS DE COLERA', 'ALGO');
+
+select * from pagos where fecha_op = current_date();
+
+-- Respaldar solo alguunas tablas de la bd
+mysqldump --defaults-file="/Users/omarmendoza/Documents/materias/BDII/Scripts/parametros_root.cnf" colegio1808 grados niveles > /Users/omarmendoza/Documents/materias/BDII/20261/respaldos/20250902134850_colegio1808_part.sql
+
+-- Respaldar varias BD
+mysqldump --defaults-file="/Users/omarmendoza/Documents/materias/BDII/Scripts/parametros_root.cnf" --databases colegio1808 libros1808 > /Users/omarmendoza/Documents/materias/BDII/20261/respaldos/20250902134850_colegio1808_libros1808.sql
+
+--Respaldar solo esquema
+mysqldump --defaults-file="/Users/omarmendoza/Documents/materias/BDII/Scripts/parametros_root.cnf" --no-data --databases colegio1808 > /Users/omarmendoza/Documents/materias/BDII/20261/respaldos/20250902134850_colegio1808_esquema.sql
+
+--Respaldar solo estado
+mysqldump --defaults-file="/Users/omarmendoza/Documents/materias/BDII/Scripts/parametros_root.cnf" --no-create-info --databases colegio1808 > /Users/omarmendoza/Documents/materias/BDII/20261/respaldos/20250902134850_colegio1808_estado.sql
+
+
+-- Restaurar bd
+mysql --defaults-file="/Users/omarmendoza/Documents/materias/BDII/Scripts/parametros_root.cnf" libros1808 < /Users/omarmendoza/Documents/materias/BDII/Scripts/libros.sql
+
+mysql --defaults-file="/Users/omarmendoza/Documents/materias/BDII/Scripts/parametros_root.cnf" -e "SHOW TABLES FROM libros1808"
+
+
+-- Respaldar pagos de colegio1808
+mysqldump --defaults-file="/Users/omarmendoza/Documents/materias/BDII/Scripts/parametros_root.cnf" --no-create-info colegio1808 pagos > /Users/omarmendoza/Documents/materias/BDII/20261/respaldos/$(date +%Y%m%d%H%M%S)_colegio1808_pagos.sql
+
+
+INSERT INTO colegio1808.pagos 
+(clave_alu, sucursal, ref_numerica, ref_alfanumerica, pago, fecha_pago, origen, fecha_op, id_curso) 
+VALUES
+('00023450279', 'SUC01', '7',  'REFV0007', 925,  NOW(), 'W', NOW(), 'C001'),
+('00023450287', 'SUC02', '8',  'REFV0008', 121,  NOW(), 'W', NOW(), 'C002'),
+('00023450163', 'SUC03', '9',  'REFV0009', 210,  NOW(), 'W', NOW(), 'C003'),
+('00023450260', 'SUC01', '2',  'REFV0002',  75,  NOW(), 'W', NOW(), 'C004'),
+('00023450279', 'SUC02', '3',  'REFV0003', 780,  NOW(), 'W', NOW(), 'C001');
+
+--Repaldo de pagos Incremental
+mysqldump --defaults-file="/Users/omarmendoza/Documents/materias/BDII/Scripts/parametros_root.cnf" --no-create-info colegio1808 pagos --where="fecha_op >= current_date()" > /Users/omarmendoza/Documents/materias/BDII/20261/respaldos/$(date +%Y%m%d%H%M%S)_colegio1808_pagos.sql
+
+
+
+https://pastebin.com/9ESSerGU
+
+-- Crear backup con timestamp
+mysqldump --defaults-file="/Users/omarmendoza/Documents/materias/BDII/Scripts/parametros_root.cnf" colegio1808 > /Users/omarmendoza/Documents/materias/BDII/20261/respaldos/Colegio1808_$(date +%Y%m%d%H%M%S).sql
+ 
+-- Windows
+-- https://pastebin.com/uTgA8VMT
+mysqldump.exe --defaults-file="S:\Backup\MySQL\parametros.cnf"  colegio1808 > V:\Colegio1808_%date:/=%_%time:~0,2%-%time:~3,2%-%time:~6,2%.sql 
+
+
+# 1. Respaldar solo algunas tablas de la BD (colegio1808)
+docker exec my-mysql-container mysqldump colegio1808 grados niveles > /Users/omarmendoza/Documents/materias/BDII/20261/respaldos/20250902134850_colegio1808_part.sql
+
+# 2. Respaldar varias BD (colegio1808 y libros1808)
+docker exec my-mysql-container mysqldump --databases colegio1808 libros1808 > /Users/omarmendoza/Documents/materias/BDII/20261/respaldos/20250902134850_colegio1808_libros1808.sql
+
+# 3. Respaldar solo esquema (Estructura) de la BD (colegio1808)
+docker exec my-mysql-container mysqldump --no-data --databases colegio1808 > /Users/omarmendoza/Documents/materias/BDII/20261/respaldos/20250902134850_colegio1808_esquema.sql
+
+# 4. Respaldar solo datos (Estado/Contenido) de la BD (colegio1808)
+docker exec my-mysql-container mysqldump --no-create-info --databases colegio1808 > /Users/omarmendoza/Documents/materias/BDII/20261/respaldos/20250902134850_colegio1808_estado.sql

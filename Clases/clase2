@@ -1,0 +1,41 @@
+Ejemplo de archivo .cnf:
+[client]
+user=root
+password=axelym2410
+host=127.0.0.1
+port=3306
+
+Recomendación: proteger el archivo para que solo tú puedas leerlo:
+chmod 600 /ruta/a/my.cnf
+
+
+mysql --defaults-extra-file="/ruta/a/my.cnf"
+No necesitas poner -u root -p -h ..., todo se lee del .cnf.
+
+
+Para hacer un respaldo local en formato .sql, se usa mysqldump.
+mysqldump --defaults-extra-file="/ruta/a/my.cnf" nombre_base > "/ruta/destino/respaldo.sql"
+
+nombre_base → la base que quieres respaldar (colegio, colegio02, etc.)
+
+respaldo.sql → archivo donde se guarda todo el contenido de la base
+
+Esto genera un archivo legible por MySQL, que luego se puede importar en otro servidor o contenedor.
+
+
+Importar un respaldo .sql en MySQL
+
+Si tienes un archivo .sql con un respaldo:
+mysql --defaults-extra-file="/ruta/a/my.cnf" < "/ruta/a/respaldo.sql"
+Si el .sql ya tiene CREATE DATABASE, MySQL lo creará automáticamente.
+
+Luego puedes usarlo con USE nombre_base; y consultar tablas.
+
+
+SELECT table_schema AS BD,
+       COUNT(TABLE_NAME) AS no_tablas,
+       SUM(DATA_LENGTH + INDEX_LENGTH) / 1024 / 1024 AS MB,
+       SUM(TABLE_ROWS) AS no_registro
+FROM information_schema.tables
+GROUP BY table_schema;
+Esto te da número de tablas, tamaño en MB y número de registros de cada base de datos.

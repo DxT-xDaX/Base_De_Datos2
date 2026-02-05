@@ -1,0 +1,32 @@
+docker
+docker version
+docker image ls
+docker pull rqlite/rqlite
+docker image rmi (id del contenedor)
+docker ps 
+docker ps -a
+docker run --name=rqlite1808
+docker run --name=rqlite1808 -p 4001:4001 -p 4002:4002 rqlite/rqlite
+curl --location 'http://127.0.0.1:4001/status'
+http://127.0.0.1:4001/status
+http://127.0.0.1:4001/nodes
+docker exec -it rqlite1808 /bin/sh
+ls -la
+ls -la -R rqlite (recursivo)
+rqlite -H localhost -p 4001
+
+--Show databases;
+
+localhost:4001> .schema
++-----+
+| sql |
++-----+
+
+--Show tables;
+
+localhost:4001> .tables
++------+
+| name |
++------+
+
+

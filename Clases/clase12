@@ -1,0 +1,107 @@
+use colegio;
+show procedure status;
+show procedure status where Db = database();
+show create procedure nombreAlumno;
+
+call nombreAlumno();
+
+--V1
+DELIMITER $$
+DROP PROCEDURE IF EXIST nombreAlumno $$
+CREATE PROCEDURE nombreAlumno ()
+BEGIN
+	SELECT CONCAT_ws(' ', nombre, ap_paterno, ap_materno) as alumno from colegio.
+    alumnos;
+END $$
+DELIMITER ;
+
+--V2
+DELIMITER $$
+CREATE PROCEDURE nombreAlumno(IN psexo varchar(1))
+BEGIN
+	SELECT CONCAT_ws(' ', nombre, ap_paterno, ap_materno) as alumno 
+	from colegio.alumnos
+    where sexo=psexo;
+END $$
+DELIMITER ;
+
+--V3 
+DELIMITER $$
+CREATE PROCEDURE nombreAlumno(IN psexo varchar(1), IN palumno varchar(200))
+BEGIN
+	IF (length(palumno) = 0) then
+	SELECT concat_ws(' ', nombre, ap_paterno, ap_materno) as alumno
+	from colegio.alumnos
+	where sexo = psexo;
+
+   else
+    SELECT * FROM(
+    SELECT concat_ws(' ', nombre, ap_paterno, ap_materno) as alumno
+	from colegio.alumnos
+	where sexo = psexo
+	)a
+	where alumno LIKE CONCAT('%' , palumno, '%');
+   end if;
+END $$
+DELIMITER ;
+
+
+--V 2.1
+DELIMITER $$
+CREATE PROCEDURE numeroNombreAlumno (
+in pnombre varchar(50), out noAlumnos INT)
+BEGIN
+	SELECT COUNT(nombre) INTO noAlumnos
+	from colegio.alumnos
+	where nombre LIKE CONCAT('%', pnombre, '%') ;
+END $$
+DELIMITER ;
+
+--V 2.2
+DELIMITER $$
+CREATE PROCEDURE numeroNombreAlumno (
+in pnombre varchar(50), out noAlumnos INT)
+BEGIN
+	set noAlumnos =(SELECT COUNT(nombre)
+	from colegio.alumnos
+	where nombre LIKE CONCAT('%', pnombre, '%'));
+END $$
+DELIMITER ;
+
+
+--V 3
+DELIMITER $$
+CREATE PROCEDURE alumnosCalificaciones (
+in pclave_alu varchar(20), 
+out pmaximo DECIMAL(15,2), out pminimo DECIMAL(15,2), out ppromedio DECIMAL(15,2)
+)
+BEGIN
+	SELECT max(calificacion), min(calificacion), avg(calificacion)
+	from colegio.evaluaciones
+	where clave_alu = pclave_alu
+    into pmaximo, pminimo, ppromedio;
+END $$
+DELIMITER ;
+
+--V 3.1
+DELIMITER $$
+CREATE PROCEDURE alumnosCalificaciones (
+in pclave_alu varchar(20)
+)
+BEGIN
+	SELECT a.clave_alu, concat_ws(' ', nombre, ap_paterno, ap_materno) as alumno,
+	count(calificacion) nreg, max(calificacion) max, min(calificacion) min,
+	avg(calificacion) promedio
+	from colegio.alumnos a
+	LEFT JOIN colegio.evaluaciones e ON(a.clave_alu = e.clave_alu)
+	where e.clave_alu = pclave_alu
+    GROUP BY a.clave_alu, concat_ws(' ', nombre, ap_paterno, ap_materno);
+END $$
+DELIMITER ;
+
+
+
+
+
+
+

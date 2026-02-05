@@ -1,0 +1,77 @@
+ALTER USER 'ustest3'@'%' 
+FAILED_LOGIN_ATTEMPTS 0 PASSWORD_LOCK_TIME 0;
+
+ALTER USER 'ustest3'@'%'
+    WITH
+    MAX_USER_CONNECTIONS 0
+    MAX_UPDATES_PER_HOUR 0
+    MAX_QUERIES_PER_HOUR 0;
+
+ALTER USER 'ustest3'@'%' IDENTIFIED BY '123456';
+
+ALTER USER 'ustest3'@'%' PASSWORD EXPIRE NEVER;
+
+ALTER USER 'ustest3'@'%' ACCOUNT LOCK;
+
+ALTER USER 'ustest3'@'%' ACCOUNT UNLOCK;
+
+ALTER USER 'ustest3'@'%' 
+IDENTIFIED WITH mysql_native_password BY '123456';
+
+ALTER USER 'ustest3'@'%' 
+IDENTIFIED WITH caching_sha2_password BY '123456';
+
+show grants from 'ustest3'@'%';
+
+select * from information_chema.user_privileges
+WHERE grantee like '%ustest3%';
+
+revoke all privileges on *.* from 'ustest3'@'%';
+
+GRANT ALL PRIVILEGES on credito_mr .* TO 'ustest3'@'%';
+
+GRANT select on colegio .* TO 'ustest3'@'%';
+
+revoke select on credito_mr.* FROM 'ustest3'@'%';
+
+GRANT select on credito_mr .* TO 'ustest3'@'%';
+
+GRANT insert on colegio .* TO 'ustest3'@'%';
+
+GRANT update on colegio.niveles TO 'ustest3'@'%';
+
+REVOKE insert on credito_mr.consumo FROM 'ustest3'@'%';
+
+GRANT ALL PRIVILEGES on colegio.* TO 'ustest3'@'%';
+
+-- Ejemplo permisos ALL (
+
+select database(), user();
+
+update depto set loc = 'FESA' where deptono = 10;
+
+delete from depto where deptono = 10;
+
+insert into depto values (10, 'ICO', 'ARAGON');
+
+create table oficina (ofno int not null, nombre varchar(30));
+
+revoke all privileges on credito_mr .* from 'ustest3'@'%';
+
+GRANT select on credito_mr .* TO 'ustest3'@'%';
+
+revoke update on colegio.niveles from 'ustest3'@'%';
+
+GRANT select on credito_mr.empleado_nuno TO 'ustest3'@'%';
+
+revoke select on credito_mr.empleados from 'ustest3'@'%';
+
+revoke update on colegio.niveles from 'ustest3'@'%';
+
+revoke select on credito_mr.empleado from 'ustest3'@'%';
+
+
+
+
+
+

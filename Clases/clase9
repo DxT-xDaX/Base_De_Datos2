@@ -1,0 +1,123 @@
+select max(sueldo), min(sueldo), avg(sueldo) from empleado;
+
+
+create or replace view empleado_nuno as 
+select * from empleado
+where sueldo <= (select avg(sueldo) from empleado);
+
+select * from empleado_nuno;
+
+update empleado set sexo = 'F'
+where right(enombre, 1) = 'A';
+
+
+create or replace view empleadas as
+select * from empleado where sexo = 'F';
+
+create or replace view empleados as
+select * from empleado;
+
+
+GRANT SELECT, SHOW VIEW on credito_mr.empleado_nuno TO 'ustest3'@'%';
+GRANT SELECT, SHOW VIEW on credito_mr.empleadas TO 'ustest3'@'%';
+GRANT SELECT(empno, epaterno, ematerno, fingreso), SHOW VIEW on credito_mr.empleado TO 'ustest3'@'%';
+GRANT SELECT, UPDATE(fecha, importe) on credito_mr.consumo TO 'ustest3'@'%';
+
+show variables like '%safe%';
+set sql_safe_updates = 0;
+
+drop user 'ustest3'@'%';
+flush privileges;
+
+CREATE USER 'ustest3'@'%' IDENTIFIED BY '123456';
+
+--FECHA Y HORA
+
+update consumo set fecha = date_add(date_add(fecha, interval 4 month), interval 1 year)
+where cuentano = '00023450252';
+
+update consumo set fecha = date_add(date_add(fecha, interval -4 month), interval -1 year)
+where cuentano = '00023450252';
+
+update consumo set fecha = date_sub(date_add(fecha, interval 4 month), interval 1 year)
+where cuentano = '00023450252';
+
+update consumo set fecha = date_sub(date_add(fecha, interval -4 month), interval -1 year)
+where cuentano = '00023450252';
+
+insert into consumo values('', current_date(), 1, 'V', 450);
+
+select sysdate(), current_date(), current_time(), current_timestamp();
+
+select sysdate(), current_date(), current_time(), date_sub(sysdate(), interval -6 hour);
+
+show variables like '%lc%';
+
+set lc_time_names = 'es_MX';
+
+select sysdate(), date_format(sysdate(), 'Hoy es %W, %d de %M del %Y - %m/%Y ');
+
+select importe, fecha, date_format(fecha, 'El %W, %d de %M del %D - %m/%Y ') from consumo;
+
+show variables like '%time%';
+
+set time_zone = '-06:00';
+
+--CREACION DE ROL
+
+DROP ROLE 'developerapp','readapp','writeapp';
+CREATE ROLE 'developerapp','readapp','writeapp';
+
+--ASIGNAR PRIVILEGIOS A UN ROL
+
+GRANT CREATE, ALTER, DROP, CREATE VIEW ON credito_mr.* TO 'developerapp';
+GRANT SELECT ON credito_mr.* TO 'readapp';
+GRANT INSERT, UPDATE, DELETE ON  credito_mr.* TO 'writeapp';
+
+GRANT 'developerapp','readapp','writeapp' TO 'ustest3'@'%';
+
+select current_role();
+
+SET ROLE 'readapp';
+
+CREATE TABLE puesto_dos LIKE puesto; --Copia estructura
+
+CREATE TABLE puesto_dos AS select * from puesto;  --Copia los datos y estructura pero sin llaves e indices
+
+create or replace view puesto_vista as select * from puesto;
+
+show full tables;
+
+select * from puesto_vista;
+
+truncate table puesto;
+
+show variables like '%fore%';
+
+set foreign_key_checks = 0;
+
+insert into puesto
+select * from puestro_cuatro;
+
+SHOW GRANTS FOR 'ustest3'@'%';
+
+-- Privilegios globales a un user
+select * from information_schema.user_privileges
+WHERE grantee like '%ustest3%';
+
+-- Ver privilegios asignados a una base por usuario 
+select * from mysql.db
+where user = 'ustest3';
+
+select * from mysql.user;
+
+SHOW GRANTS FOR 'developerapp';
+SHOW GRANTS FOR 'readapp';
+SHOW GRANTS FOR 'writeapp';
+SHOW GRANTS FOR 'ustest3'@'%';
+
+SHOW GRANTS FOR 'ustest3'@'%' using 'readapp','writeapp','developerapp';
+
+show privileges;
+
+

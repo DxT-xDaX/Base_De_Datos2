@@ -1,0 +1,21 @@
+#!/bin/bash
+ 
+# Directorio donde se guardarán los respaldos
+BACKUP_DIR="/home/oem/Documentos/Base de Datos 2/Respaldos"
+
+# Obtener lista de bases de datos, excluyendo las del sistema
+for database in $(docker exec mysql-container mysql -e "SHOW DATABASES" -s --skip-column-names | grep -Ev "^(information_schema|performance_schema|sys|mysql)$"); 
+do
+    # Generar timestamp para el respaldo
+    TIMESTAMP=$(date +%Y%m%d%H%M%S)
+ 
+    # Ruta del archivo de respaldo
+    BACKUP_FILE="/home/oem/Documentos/Base de Datos 2/Respaldos/${TIMESTAMP}_${database}.sql"
+ 
+    # Crear respaldo
+    mysqldump --skip-lock-tables --routines --events --triggers "$database" > "$BACKUP_FILE"
+ 
+    echo "Respaldo de $database completado: $BACKUP_FILE"
+done
+ 
+echo "Todos los respaldos han sido generados correctamente."
