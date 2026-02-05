@@ -1,0 +1,99 @@
+docker start mysql-container
+docker exec -it mysql-container mysql
+docker exec -it mysql-container mysql -u ustest -p (conectarse a una cuenta)
+
+docker exec -i mysql-container mysql bdcolegio02 < "/home/oem/Documentos/Base de Datos 2/bdcolegio02.sql" (despues de mysql-container se usa comando sql)
+
+docker ps
+
+--Ejemplos Respaldos y recuperacion
+
+--RESPALDAR TODA LA BD
+docker exec mysql-container mysqldump nombre_base > backup.sql
+
+    nombre_base → la base que quieres respaldar.
+
+    Esto crea un archivo backup.sql en tu host con todas las tablas y datos.
+    
+--RESPALDAR SOLO ALGUNAS TABLAS DE LA BD    
+    docker exec mysql-container mysqldump nombre_base tabla1 tabla2 > backup_tablas.sql
+
+    Solo exportará las tablas que especifiques (tabla1 tabla2).
+    
+--RESPALDAR VARIAS BASES DE DATOS    
+docker exec mysql-container mysqldump --databases db1 db2 > backup_multibd.sql
+
+    Usa --databases seguido de los nombres de las bases que quieras.
+    
+--RESPALDAR SOLO EL ESQUEMA    
+    docker exec mysql-container mysqldump --no-data nombre_base > esquema.sql
+
+    --no-data exporta solo la estructura (CREATE TABLE, etc.), sin INSERT.
+    
+--RESPALDAR SOLO LOS DATOS
+docker exec mysql-container mysqldump --no-create-info nombre_base > datos.sql
+
+    --no-create-info exporta solo los registros, no las tablas.    
+    
+---RESTAURAR UNA BASE DE DATOS DESDE UN SQL
+docker exec -i mysql-container mysql nombre_base < backup.sql
+
+    Nota: usa -i para entrada estándar.
+
+    Asegúrate de que la base nombre_base exista si el .sql no tiene CREATE DATABASE.
+    
+---CREAR BACKUP CON TIMESTAMP AUTOMATICO
+docker exec mysql-container mysqldump nombre_base > "backup_$(date +%Y%m%d_%H%M%S).sql"
+
+    Esto genera un archivo tipo backup_20250907_153000.sql    
+    
+--MOSTRAR TABLAS DE UNA BD    
+    
+docker exec mysql-container mysql -e "SHOW TABLES FROM libros1808;"   
+ 
+
+--RESPALDAR SOLO DATOS DE LA TABLA PAGOS DE LA BD COLEGIO   
+    
+docker exec mysql-container mysqldump --no-create-info colegio pagos > "/home/oem/Documentos/Base de Datos 2/Respaldos/colegio_pagos_$(date +%Y%m%d%H%M%S).sql"
+
+
+--RESPALDAR SOLO DATOS DE LA TABLA PAGOS DE LA BD COLEGIO FILTRANDO POR FECHA
+    
+docker exec mysql-container mysqldump --no-create-info colegio pagos --where="fecha_op >= current_date()" > "/home/oem/Documentos/Base de Datos 2/Respaldos/colegio_pagos_$(date +%Y%m%d%H%M%S)"
+
+--MOSTRAR BD SIN MOSTRAR LAS DEL SISTEMA 
+
+docker exec mysql-container mysql -e "SHOW DATABASES" -s --skip-column-names | grep -Ev "^(information_schema|performance_schema|sys|mysql)$"; 
+
+--RESPALDOS DINAMICOS (TIME)
+
+docker exec mysql-container mysqldump colegio > "$(date +%Y%m%d_%H%M%S)_colegio.sql;"
+
+
+--RESPALDAR TODAS LAS BD DE FORMA DINAMICA
+
+#!/bin/bash
+ 
+# Directorio donde se guardarán los respaldos
+BACKUP_DIR="/home/oem/Documentos/Base de Datos 2/Respaldos"
+
+# Obtener lista de bases de datos, excluyendo las del sistema
+for database in $(docker exec mysql-container mysql -e "SHOW DATABASES" -s --skip-column-names | grep -Ev "^(information_schema|performance_schema|sys|mysql)$"); 
+do
+    # Generar timestamp para el respaldo
+    TIMESTAMP=$(date +%Y%m%d%H%M%S)
+ 
+    # Ruta del archivo de respaldo
+    BACKUP_FILE="/home/oem/Documentos/Base de Datos 2/Respaldos/${TIMESTAMP}_${database}.sql"
+ 
+    # Crear respaldo
+    mysqldump --skip-lock-tables --routines --events --triggers "$database" > "$BACKUP_FILE"
+ 
+    echo "Respaldo de $database completado: $BACKUP_FILE"
+done
+ 
+echo "Todos los respaldos han sido generados correctamente."
+
+
+
+    
